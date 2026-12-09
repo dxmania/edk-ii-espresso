@@ -29,8 +29,14 @@ InitializeTimer (
     return RETURN_INVALID_PARAMETER;
   }
 
-  ClockValue  = MmioRead32 (ClockControl);
-  ClockValue &= ~OMAP4_CM_CLKCTRL_MODULEMODE;
+  ClockValue = MmioRead32 (ClockControl);
+  if ((ClockValue & OMAP4_CM_CLKCTRL_CLKSEL) != 0) {
+    // Source mux must only change while the module is disabled.
+    ClockValue &= ~(OMAP4_CM_CLKCTRL_MODULEMODE | OMAP4_CM_CLKCTRL_CLKSEL);
+    MmioWrite32 (ClockControl, ClockValue);
+  }
+
+  ClockValue &= ~(OMAP4_CM_CLKCTRL_MODULEMODE | OMAP4_CM_CLKCTRL_CLKSEL);
   ClockValue |= OMAP4_CM_CLKCTRL_ENABLE;
   MmioWrite32 (ClockControl, ClockValue);
 
@@ -53,7 +59,8 @@ InitializeTimer (
   }
 
   MmioWrite32 (TimerBase + OMAP4_DMTIMER_TCLR, 0);
-  MmioWrite32 (TimerBase + OMAP4_DMTIMER_TIER, 0);
+  MmioWrite32 (TimerBase + OMAP4_DMTIMER_IRQENABLE_CLR, OMAP4_DMTIMER_IRQ_ALL);
+  MmioWrite32 (TimerBase + OMAP4_DMTIMER_IRQSTATUS, OMAP4_DMTIMER_IRQ_ALL);
   MmioWrite32 (TimerBase + OMAP4_DMTIMER_TLDR, 0);
   MmioWrite32 (TimerBase + OMAP4_DMTIMER_TCRR, 0);
   MmioWrite32 (

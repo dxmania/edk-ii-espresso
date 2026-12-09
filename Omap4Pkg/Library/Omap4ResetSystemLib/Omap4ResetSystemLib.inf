@@ -11,6 +11,7 @@
 
 [Packages]
   MdePkg/MdePkg.dec
+  ArmPkg/ArmPkg.dec
   MdeModulePkg/MdeModulePkg.dec
   Omap4Pkg/Omap4Pkg.dec
 
