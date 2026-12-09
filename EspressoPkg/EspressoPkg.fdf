@@ -5,9 +5,8 @@ ErasePolarity = 1
 BlockSize     = 0x1
 NumBlocks     = 0x100000
 
-# reserve for rom config header
-0x00000000|0x00000208
-0x00000208|0x000FFDF8
+0x00000000|0x00001000
+0x00001000|0x000FF000
 gArmTokenSpaceGuid.PcdFvBaseAddress|gArmTokenSpaceGuid.PcdFvSize
 FV = FVMAIN
 

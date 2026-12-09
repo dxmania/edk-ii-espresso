@@ -1,0 +1,58 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tools:
+    name: Packaging tool tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run unit tests
+        working-directory: tools
+        run: python3 -m unittest -v
+
+  build:
+    name: Firmware (${{ matrix.target }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [DEBUG, RELEASE]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential uuid-dev python3 gcc-arm-linux-gnueabihf
+
+      - name: Fetch edk2
+        id: edk2
+        run: |
+          git submodule update --init --depth 1 Common/edk2
+          echo "rev=$(git -C Common/edk2 rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache edk2 BaseTools
+        uses: actions/cache@v4
+        with:
+          path: Common/edk2/BaseTools/Source/C/bin
+          key: basetools-${{ runner.os }}-${{ steps.edk2.outputs.rev }}
+
+      - name: Build
+        run: bash ./build.sh -b ${{ matrix.target }}
+
+      - name: Upload images
+        uses: actions/upload-artifact@v4
+        with:
+          name: espresso-${{ matrix.target }}
+          path: |
+            Build/Espresso/${{ matrix.target }}_GCC/FV/ESPRESSO_EFI.fd
+            Build/Espresso/${{ matrix.target }}_GCC/boot.img
+          if-no-files-found: error

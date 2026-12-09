@@ -1,0 +1,11 @@
+# edk2 build output and generated configuration
+/Build/
+/Conf/
+
+# Python
+__pycache__/
+*.pyc
+
+# Packaged images
+*.img
+*.fd

@@ -70,8 +70,8 @@
   gArmTokenSpaceGuid.PcdSystemMemorySize|0x34400000
   gArmTokenSpaceGuid.PcdFdBaseAddress|0x80008000
   gArmTokenSpaceGuid.PcdFdSize|0x00100000
-  gArmTokenSpaceGuid.PcdFvBaseAddress|0x80008208
-  gArmTokenSpaceGuid.PcdFvSize|0x000FFDF8
+  gArmTokenSpaceGuid.PcdFvBaseAddress|0x80009000
+  gArmTokenSpaceGuid.PcdFvSize|0x000FF000
   gOmap4PkgTokenSpaceGuid.PcdOmap4UartBase|0x48020000
   gOmap4PkgTokenSpaceGuid.PcdOmap4TimerBase|0x48036000
   gOmap4PkgTokenSpaceGuid.PcdOmap4TimerClockControl|0x4A009448
