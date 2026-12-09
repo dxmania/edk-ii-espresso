@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 FD_BASE = 0x80008000
-FD_SIZE = 0x100000
+FD_SIZE = 0x200000 
 STUB_SIZE = 0x1000
 FV_OFFSET = STUB_SIZE
 FV_SIGNATURE_OFFSET = 0x28
@@ -56,8 +56,11 @@ def is_arm_branch_to_sec(word: int) -> bool:
 
 
 def build_kernel(fd_image: bytes) -> bytes:
-    if len(fd_image) != FD_SIZE:
-        raise ValueError(f"FD image must be exactly {FD_SIZE:#x} bytes")
+    if len(fd_image) <= STUB_SIZE or len(fd_image) % 0x1000:
+        raise ValueError(
+            f"FD image size {len(fd_image):#x} must be a multiple of 0x1000 "
+            f"larger than the {STUB_SIZE:#x}-byte stub"
+        )
     if fd_image[:STUB_SIZE] != b"\xff" * STUB_SIZE:
         raise ValueError(
             f"FD bytes 0..{STUB_SIZE:#x} are not blank; does EspressoPkg.fdf "
@@ -71,7 +74,7 @@ def build_kernel(fd_image: bytes) -> bytes:
             f"FV does not start with a branch to SEC (found {first_word:#010x})"
         )
 
-    return build_stub(FD_SIZE) + fd_image[STUB_SIZE:]
+    return build_stub(len(fd_image)) + fd_image[STUB_SIZE:]
 
 
 def _pad(data: bytes, page_size: int) -> bytes:

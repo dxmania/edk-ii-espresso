@@ -1,0 +1,37 @@
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = Omap4TimerDxe
+  FILE_GUID                      = 2d7b4a50-1c8e-4f39-9b61-3e0a8c5d7f14
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = TimerInitialize
+
+[Sources]
+  Omap4TimerDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+  Omap4Pkg/Omap4Pkg.dec
+
+[LibraryClasses]
+  BaseLib
+  DebugLib
+  IoLib
+  PcdLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gEfiTimerArchProtocolGuid       ## PRODUCES
+  gHardwareInterruptProtocolGuid  ## CONSUMES
+
+[FixedPcd]
+  gEmbeddedTokenSpaceGuid.PcdTimerPeriod
+  gOmap4PkgTokenSpaceGuid.PcdOmap4TimerFrequency
+  gOmap4PkgTokenSpaceGuid.PcdOmap4InterruptTimerBase
+  gOmap4PkgTokenSpaceGuid.PcdOmap4InterruptTimerClockControl
+  gOmap4PkgTokenSpaceGuid.PcdOmap4InterruptTimerInterrupt
+
+[Depex]
+  gHardwareInterruptProtocolGuid

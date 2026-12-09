@@ -26,9 +26,9 @@ BOOT_ARGS = dict(
 )
 
 
-def fake_fd(first_fv_word=0xEB000010):
-    fd = bytearray(b"\xff" * FD_SIZE)
-    fd[FV_OFFSET:] = bytes([0x5A]) * (FD_SIZE - FV_OFFSET)
+def fake_fd(first_fv_word=0xEB000010, size=FD_SIZE):
+    fd = bytearray(b"\xff" * size)
+    fd[FV_OFFSET:] = bytes([0x5A]) * (size - FV_OFFSET)
     struct.pack_into("<I", fd, FV_OFFSET, first_fv_word)
     fd[FV_OFFSET + FV_SIGNATURE_OFFSET : FV_OFFSET + FV_SIGNATURE_OFFSET + 4] = b"_FVH"
     return bytes(fd)
@@ -71,12 +71,18 @@ class KernelTests(unittest.TestCase):
         self.assertEqual(kernel[:STUB_SIZE], build_stub(FD_SIZE))
         self.assertEqual(kernel[STUB_SIZE:], fd[STUB_SIZE:])
 
+    def test_zimage_end_follows_fd_size(self):
+        kernel = build_kernel(fake_fd(size=0x100000))
+        self.assertEqual(len(kernel), 0x100000)
+        self.assertEqual(word(kernel, 0x2C), 0x100000)
+
     def test_accepts_thumb_sec_branch(self):
         build_kernel(fake_fd(first_fv_word=0xFA000010))
 
     def test_rejects_wrong_size(self):
-        with self.assertRaisesRegex(ValueError, "exactly"):
-            build_kernel(b"")
+        for size in (0, STUB_SIZE, FD_SIZE + 4):
+            with self.assertRaisesRegex(ValueError, "multiple of 0x1000"):
+                build_kernel(b"\xff" * size)
 
     def test_rejects_non_blank_stub_region(self):
         fd = bytearray(fake_fd())
