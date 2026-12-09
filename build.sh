@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+{
 set -eo pipefail
 
 TARGET=DEBUG
@@ -121,3 +122,6 @@ fi
 echo
 echo "FD:       $FINAL/FV/ESPRESSO_EFI.fd"
 echo "boot.img: $FINAL/boot.img"
+
+exit 0
+}
