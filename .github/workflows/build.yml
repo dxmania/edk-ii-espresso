@@ -13,7 +13,7 @@ jobs:
     name: Packaging tool tests
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Run unit tests
         working-directory: tools
         run: python3 -m unittest -v
@@ -26,7 +26,7 @@ jobs:
       matrix:
         target: [DEBUG, RELEASE]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install dependencies
         run: |
@@ -40,7 +40,7 @@ jobs:
           echo "rev=$(git -C Common/edk2 rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Cache edk2 BaseTools
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: Common/edk2/BaseTools/Source/C/bin
           key: basetools-${{ runner.os }}-${{ steps.edk2.outputs.rev }}
@@ -49,7 +49,7 @@ jobs:
         run: bash ./build.sh -b ${{ matrix.target }}
 
       - name: Upload images
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: espresso-${{ matrix.target }}
           path: |

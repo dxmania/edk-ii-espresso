@@ -5,9 +5,19 @@ TARGET=DEBUG
 TOOLCHAIN=GCC
 CLEAN=0
 JOBS=$(nproc 2>/dev/null || echo 4)
+BUILD_WORKSPACE="${ESPRESSO_WORKSPACE:-}"
 
 usage() {
-  sed -n '2,13s/^# \{0,1\}//p' "$0"
+  cat <<'USAGE'
+Build EspressoPkg and package it as an SBoot-loadable boot.img.
+
+  ./build.sh                 DEBUG build with the GCC toolchain
+  ./build.sh -b RELEASE      RELEASE build
+  ./build.sh -t GCC5         use the older GCC5 toolchain tag
+  ./build.sh -j 8            parallel jobs (default: all cores)
+  ./build.sh -w ~/espresso   put Build/ and Conf/ in another folder
+  ./build.sh --clean         remove this target's build output first
+USAGE
   exit "${1:-0}"
 }
 
@@ -16,6 +26,7 @@ while [[ $# -gt 0 ]]; do
     -b|--target)    TARGET="$2"; shift 2 ;;
     -t|--toolchain) TOOLCHAIN="$2"; shift 2 ;;
     -j|--jobs)      JOBS="$2"; shift 2 ;;
+    -w|--workspace) BUILD_WORKSPACE="$2"; shift 2 ;;
     --clean)        CLEAN=1; shift ;;
     -h|--help)      usage 0 ;;
     *)              echo "Unknown option: $1" >&2; usage 1 ;;
@@ -61,7 +72,15 @@ for sub in "${EDK2_SUBMODULES[@]}"; do
   fi
 done
 
-export WORKSPACE="$ROOT"
+if [[ -n "$BUILD_WORKSPACE" ]]; then
+  mkdir -p "$BUILD_WORKSPACE"
+  BUILD_WORKSPACE="$(cd "$BUILD_WORKSPACE" && pwd)"
+else
+  BUILD_WORKSPACE="$ROOT"
+fi
+export WORKSPACE="$BUILD_WORKSPACE"
+export CONF_PATH="$WORKSPACE/Conf"
+mkdir -p "$CONF_PATH"
 export PACKAGES_PATH="$EDK2:$ROOT"
 export EDK_TOOLS_PATH="$EDK2/BaseTools"
 export PYTHON_COMMAND=python3
@@ -79,19 +98,26 @@ status=$?
 set -e
 [[ $status -eq 0 ]] || { echo "edksetup.sh failed ($status)" >&2; exit "$status"; }
 
-OUT="$ROOT/Build/Espresso/${TARGET}_${TOOLCHAIN}"
+OUT="$WORKSPACE/Build/Espresso/${TARGET}_${TOOLCHAIN}"
+FINAL="$ROOT/Build/Espresso/${TARGET}_${TOOLCHAIN}"
 if [[ $CLEAN -eq 1 ]]; then
   echo "==> Removing $OUT"
   rm -rf "$OUT"
 fi
 
 echo "==> Building EspressoPkg ($TARGET, $TOOLCHAIN, ${GCC_ARM_PREFIX}gcc)"
-build -a ARM -t "$TOOLCHAIN" -b "$TARGET" -n "$JOBS" -p EspressoPkg/EspressoPkg.dsc
+(cd "$WORKSPACE" && build -a ARM -t "$TOOLCHAIN" -b "$TARGET" -n "$JOBS" -p EspressoPkg/EspressoPkg.dsc)
 
 echo "==> Packaging boot.img"
 python3 "$ROOT/tools/package_bootimg.py" --force \
   "$OUT/FV/ESPRESSO_EFI.fd" "$OUT/boot.img"
 
+if [[ "$OUT" != "$FINAL" ]]; then
+  mkdir -p "$FINAL/FV"
+  cp "$OUT/FV/ESPRESSO_EFI.fd" "$FINAL/FV/"
+  cp "$OUT/boot.img" "$FINAL/"
+fi
+
 echo
-echo "FD:       $OUT/FV/ESPRESSO_EFI.fd"
-echo "boot.img: $OUT/boot.img"
+echo "FD:       $FINAL/FV/ESPRESSO_EFI.fd"
+echo "boot.img: $FINAL/boot.img"
