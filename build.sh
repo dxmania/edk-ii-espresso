@@ -7,6 +7,7 @@ TOOLCHAIN=GCC
 CLEAN=0
 JOBS=$(nproc 2>/dev/null || echo 4)
 BUILD_WORKSPACE="${ESPRESSO_WORKSPACE:-}"
+BUILD_DEFINES=()
 
 usage() {
   cat <<'USAGE'
@@ -18,6 +19,7 @@ Build EspressoPkg and package it as an SBoot-loadable boot.img.
   ./build.sh -j 8            parallel jobs (default: all cores)
   ./build.sh -w ~/espresso   put Build/ and Conf/ in another folder
   ./build.sh --clean         remove this target's build output first
+  ./build.sh --screen-log    full debug output, kept on screen through boot with NO display driver
 USAGE
   exit "${1:-0}"
 }
@@ -29,6 +31,7 @@ while [[ $# -gt 0 ]]; do
     -j|--jobs)      JOBS="$2"; shift 2 ;;
     -w|--workspace) BUILD_WORKSPACE="$2"; shift 2 ;;
     --clean)        CLEAN=1; shift ;;
+    --screen-log)   BUILD_DEFINES+=(-D SCREEN_LOG=TRUE); shift ;;
     -h|--help)      usage 0 ;;
     *)              echo "Unknown option: $1" >&2; usage 1 ;;
   esac
@@ -107,10 +110,15 @@ if [[ $CLEAN -eq 1 ]]; then
 fi
 
 echo "==> Building EspressoPkg ($TARGET, $TOOLCHAIN, ${GCC_ARM_PREFIX}gcc)"
-(cd "$WORKSPACE" && build -a ARM -t "$TOOLCHAIN" -b "$TARGET" -n "$JOBS" -p EspressoPkg/EspressoPkg.dsc)
+(cd "$WORKSPACE" && build -a ARM -t "$TOOLCHAIN" -b "$TARGET" -n "$JOBS" -p EspressoPkg/EspressoPkg.dsc "${BUILD_DEFINES[@]}")
+
+echo "==> Assembling boot.img stub"
+"${GCC_ARM_PREFIX}gcc" -c -march=armv7-a -mfpu=vfpv3-d16 \
+  -o "$OUT/bootstub.o" "$ROOT/tools/bootstub/stub.S"
+"${GCC_ARM_PREFIX}objcopy" -O binary -j .text "$OUT/bootstub.o" "$OUT/bootstub.bin"
 
 echo "==> Packaging boot.img"
-python3 "$ROOT/tools/package_bootimg.py" --force \
+python3 "$ROOT/tools/package_bootimg.py" --force --stub "$OUT/bootstub.bin" \
   "$OUT/FV/ESPRESSO_EFI.fd" "$OUT/boot.img"
 
 if [[ "$OUT" != "$FINAL" ]]; then
@@ -119,9 +127,14 @@ if [[ "$OUT" != "$FINAL" ]]; then
   cp "$OUT/boot.img" "$FINAL/"
 fi
 
+echo "==> Packaging Odin tar (flashes the recovery partition)"
+python3 "$ROOT/tools/package_odin.py" \
+  "$FINAL/espresso-recovery.tar" "$FINAL/boot.img:recovery.img"
+
 echo
-echo "FD:       $FINAL/FV/ESPRESSO_EFI.fd"
-echo "boot.img: $FINAL/boot.img"
+echo "FD:        $FINAL/FV/ESPRESSO_EFI.fd"
+echo "boot.img:  $FINAL/boot.img"
+echo "Odin tar:  $FINAL/espresso-recovery.tar  (recovery.img)"
 
 exit 0
 }

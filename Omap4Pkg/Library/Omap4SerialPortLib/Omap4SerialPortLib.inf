@@ -15,6 +15,7 @@
 
 [LibraryClasses]
   IoLib
+  Omap4DispcLib
   PcdLib
 
 [FixedPcd]

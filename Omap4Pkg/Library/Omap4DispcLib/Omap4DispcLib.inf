@@ -1,0 +1,26 @@
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = Omap4DispcLib
+  FILE_GUID                      = 0b6f1a4e-8f43-4d0c-a2a3-5c7e91d24b6a
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = Omap4DispcLib
+
+[Sources]
+  ConsoleFont.c
+  ConsoleFont.h
+  Omap4DispcLib.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  Omap4Pkg/Omap4Pkg.dec
+
+[LibraryClasses]
+  IoLib
+
+[FixedPcd]
+  gOmap4PkgTokenSpaceGuid.PcdOmap4DebugFrameBuffer
+  gOmap4PkgTokenSpaceGuid.PcdOmap4DebugFrameBufferStride
+  gOmap4PkgTokenSpaceGuid.PcdOmap4DebugFrameBufferWidth
+  gOmap4PkgTokenSpaceGuid.PcdOmap4DebugFrameBufferHeight
+  gOmap4PkgTokenSpaceGuid.PcdOmap4DebugConsoleRotate

@@ -1,53 +1,35 @@
 #!/usr/bin/env python3
-
 import argparse
 import hashlib
 import struct
 from pathlib import Path
 
 
-FD_BASE = 0x80008000
-FD_SIZE = 0x200000 
+FD_SIZE = 0x200000
 STUB_SIZE = 0x1000
 FV_OFFSET = STUB_SIZE
 FV_SIGNATURE_OFFSET = 0x28
-BOOT_ARGS_OFFSET = 0x80
+BOOT_ARGS_OFFSET = 0x800
+BOOT_ARGS_SIZE = 24
 
 ZIMAGE_MAGIC = 0x016F2818
-ZIMAGE_ENDIAN_MARKER = 0x04030201
-
-ARM_NOP = 0xE1A00000
-ARM_STMIA_R3_R0_R2 = 0xE8830007
+ZIMAGE_MAGIC_OFFSET = 0x24
+ZIMAGE_END_OFFSET = 0x2C
 
 
-def arm_branch(source: int, target: int) -> int:
-    offset = target - (source + 8)
-    if offset % 4 or not -(1 << 25) <= offset < (1 << 25):
-        raise ValueError(f"branch from {source:#x} to {target:#x} out of range")
-    return 0xEA000000 | ((offset >> 2) & 0xFFFFFF)
+def build_stub(stub_code: bytes, fd_size: int) -> bytes:
+    if len(stub_code) > STUB_SIZE:
+        raise ValueError(f"stub is {len(stub_code):#x} bytes; at most {STUB_SIZE:#x} fit")
+    if len(stub_code) < BOOT_ARGS_OFFSET + BOOT_ARGS_SIZE:
+        raise ValueError("stub does not reserve the boot-arguments area")
+    (magic,) = struct.unpack_from("<I", stub_code, ZIMAGE_MAGIC_OFFSET)
+    if magic != ZIMAGE_MAGIC:
+        raise ValueError("stub has no zImage magic at 0x24; is it tools/bootstub/stub.bin?")
+    if any(stub_code[BOOT_ARGS_OFFSET : BOOT_ARGS_OFFSET + BOOT_ARGS_SIZE]):
+        raise ValueError("stub boot-arguments area is not zero")
 
-
-def arm_adr_r3(source: int, target: int) -> int:
-    offset = target - (source + 8)
-    if not 0 <= offset <= 0xFF:
-        raise ValueError(f"adr from {source:#x} to {target:#x} out of range")
-    return 0xE28F3000 | offset
-
-
-def build_stub(fd_size: int) -> bytes:
-    words = {offset: ARM_NOP for offset in range(0x00, 0x20, 4)}
-    words[0x20] = arm_branch(0x20, 0x40)
-    words[0x24] = ZIMAGE_MAGIC
-    words[0x28] = 0
-    words[0x2C] = fd_size
-    words[0x30] = ZIMAGE_ENDIAN_MARKER
-    words[0x40] = arm_adr_r3(0x40, BOOT_ARGS_OFFSET)
-    words[0x44] = ARM_STMIA_R3_R0_R2
-    words[0x48] = arm_branch(0x48, FV_OFFSET)
-
-    stub = bytearray(STUB_SIZE)
-    for offset, word in words.items():
-        struct.pack_into("<I", stub, offset, word)
+    stub = bytearray(stub_code) + bytes(STUB_SIZE - len(stub_code))
+    struct.pack_into("<I", stub, ZIMAGE_END_OFFSET, fd_size)
     return bytes(stub)
 
 
@@ -55,7 +37,7 @@ def is_arm_branch_to_sec(word: int) -> bool:
     return (word & 0xFF000000) == 0xEB000000 or (word & 0xFE000000) == 0xFA000000
 
 
-def build_kernel(fd_image: bytes) -> bytes:
+def build_kernel(fd_image: bytes, stub_code: bytes) -> bytes:
     if len(fd_image) <= STUB_SIZE or len(fd_image) % 0x1000:
         raise ValueError(
             f"FD image size {len(fd_image):#x} must be a multiple of 0x1000 "
@@ -74,7 +56,7 @@ def build_kernel(fd_image: bytes) -> bytes:
             f"FV does not start with a branch to SEC (found {first_word:#010x})"
         )
 
-    return build_stub(len(fd_image)) + fd_image[STUB_SIZE:]
+    return build_stub(stub_code, len(fd_image)) + fd_image[STUB_SIZE:]
 
 
 def _pad(data: bytes, page_size: int) -> bytes:
@@ -136,10 +118,15 @@ def _int(value: str) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Wrap the Espresso EDK II FD in an Android boot image for SBoot."
+        description="Wrap the Espresso FD in an Android boot.img that SBoot will start. "
+        "SBoot ignores the header's kernel address; the stub relocates the image."
     )
-    parser.add_argument("fd_image", type=Path, help="1 MiB EDK II FD output")
+    parser.add_argument("fd_image", type=Path, help="ESPRESSO_EFI.fd from the build")
     parser.add_argument("output", type=Path, help="destination boot.img")
+    parser.add_argument(
+        "--stub", type=Path, required=True,
+        help="assembled tools/bootstub/stub.S (raw binary)",
+    )
     parser.add_argument("--ramdisk", type=Path, help="optional ramdisk (default: none)")
     parser.add_argument("--base", type=_int, default=0x80000000)
     parser.add_argument("--kernel-offset", type=_int, default=0x00008000)
@@ -152,12 +139,6 @@ def main() -> int:
     parser.add_argument("--force", action="store_true", help="replace an existing output file")
     args = parser.parse_args()
 
-    if args.base + args.kernel_offset != FD_BASE:
-        parser.error(
-            f"kernel address {args.base + args.kernel_offset:#x} must equal the "
-            f"FD base {FD_BASE:#x} (PcdFdBaseAddress)"
-        )
-
     try:
         inputs = {args.fd_image.resolve()}
         if args.ramdisk:
@@ -165,7 +146,7 @@ def main() -> int:
         if args.output.resolve() in inputs:
             parser.error("output must not overwrite an input file")
 
-        kernel = build_kernel(args.fd_image.read_bytes())
+        kernel = build_kernel(args.fd_image.read_bytes(), args.stub.read_bytes())
         ramdisk = args.ramdisk.read_bytes() if args.ramdisk else b""
         image = build_boot_image(
             kernel,

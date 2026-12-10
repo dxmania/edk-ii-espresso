@@ -1,0 +1,35 @@
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = Omap4MmcHostDxe
+  FILE_GUID                      = 8c2a4f17-6b3e-4d95-a1c8-2e7f590b6d34
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = Omap4MmcHostInitialize
+
+[Sources]
+  Omap4MmcHostDxe.c
+
+[Packages]
+  EmbeddedPkg/EmbeddedPkg.dec
+  MdePkg/MdePkg.dec
+  Omap4Pkg/Omap4Pkg.dec
+
+[LibraryClasses]
+  BaseMemoryLib
+  DebugLib
+  DevicePathLib
+  IoLib
+  PcdLib
+  TimerLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gEmbeddedMmcHostProtocolGuid    ## PRODUCES
+
+[FixedPcd]
+  gOmap4PkgTokenSpaceGuid.PcdOmap4MmcBase
+  gOmap4PkgTokenSpaceGuid.PcdOmap4MmcClockControl
+
+[Depex]
+  TRUE

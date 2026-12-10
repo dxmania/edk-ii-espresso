@@ -58,7 +58,6 @@ EnableTimerClock (
   ClockControl = (UINTN)FixedPcdGet32 (PcdOmap4InterruptTimerClockControl);
   Value        = MmioRead32 (ClockControl);
   if ((Value & OMAP4_CM_CLKCTRL_CLKSEL) != 0) {
-    // Source mux must only change while the module is disabled.
     Value &= ~(OMAP4_CM_CLKCTRL_MODULEMODE | OMAP4_CM_CLKCTRL_CLKSEL);
     MmioWrite32 (ClockControl, Value);
   }

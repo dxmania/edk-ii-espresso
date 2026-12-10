@@ -7,6 +7,9 @@
 [Includes]
   Include
 
+[LibraryClasses]
+  Omap4DispcLib|Include/Library/Omap4DispcLib.h
+
 [Guids]
   gOmap4PkgTokenSpaceGuid        = { 0x5d9e5b22, 0x5a18, 0x4816, { 0x8a, 0x6e, 0x3d, 0x27, 0x1f, 0x05, 0xd0, 0x42 } }
 
@@ -18,3 +21,10 @@
   gOmap4PkgTokenSpaceGuid.PcdOmap4InterruptTimerBase|0x48034000|UINT32|0x00000005
   gOmap4PkgTokenSpaceGuid.PcdOmap4InterruptTimerClockControl|0x4A009440|UINT32|0x00000006
   gOmap4PkgTokenSpaceGuid.PcdOmap4InterruptTimerInterrupt|71|UINT32|0x00000007
+  gOmap4PkgTokenSpaceGuid.PcdOmap4DebugFrameBuffer|0x00000000|UINT32|0x0000000A
+  gOmap4PkgTokenSpaceGuid.PcdOmap4DebugFrameBufferStride|0x00001000|UINT32|0x0000000B
+  gOmap4PkgTokenSpaceGuid.PcdOmap4DebugFrameBufferWidth|1024|UINT32|0x0000000C
+  gOmap4PkgTokenSpaceGuid.PcdOmap4DebugFrameBufferHeight|600|UINT32|0x0000000D
+  gOmap4PkgTokenSpaceGuid.PcdOmap4DebugConsoleRotate|0|UINT32|0x0000000E
+  gOmap4PkgTokenSpaceGuid.PcdOmap4MmcBase|0x4809C000|UINT32|0x0000000F
+  gOmap4PkgTokenSpaceGuid.PcdOmap4MmcClockControl|0x4A009328|UINT32|0x00000010

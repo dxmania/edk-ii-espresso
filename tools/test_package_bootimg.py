@@ -1,6 +1,9 @@
 import hashlib
 import struct
 import unittest
+from pathlib import Path
+
+import armasm
 
 from package_bootimg import (
     BOOT_ARGS_OFFSET,
@@ -9,8 +12,6 @@ from package_bootimg import (
     FV_SIGNATURE_OFFSET,
     STUB_SIZE,
     ZIMAGE_MAGIC,
-    arm_adr_r3,
-    arm_branch,
     build_boot_image,
     build_kernel,
     build_stub,
@@ -38,67 +39,80 @@ def word(data, offset):
     return struct.unpack_from("<I", data, offset)[0]
 
 
-class ArmEncodingTests(unittest.TestCase):
-    def test_branch_encodings(self):
-        self.assertEqual(arm_branch(0x20, 0x40), 0xEA000006)
-        self.assertEqual(arm_branch(0x48, 0x1000), 0xEA0003EC)
-        self.assertEqual(arm_branch(0x10, 0x0), 0xEAFFFFFA)  # backwards
+def fake_stub(size=BOOT_ARGS_OFFSET + 24):
+    stub = bytearray(size)
+    struct.pack_into("<I", stub, 0x24, ZIMAGE_MAGIC)
+    stub[0:4] = b"CODE"
+    return bytes(stub)
 
-    def test_adr_encoding(self):
-        self.assertEqual(arm_adr_r3(0x40, 0x80), 0xE28F3038)
-        with self.assertRaises(ValueError):
-            arm_adr_r3(0x40, 0x400)
+
+STUB = fake_stub()
 
 
 class StubTests(unittest.TestCase):
-    def test_zimage_header_and_code(self):
-        stub = build_stub(FD_SIZE)
+    def test_pads_and_records_image_size(self):
+        stub = build_stub(STUB, FD_SIZE)
         self.assertEqual(len(stub), STUB_SIZE)
-        self.assertEqual(word(stub, 0x00), 0xE1A00000)
+        self.assertEqual(stub[0:4], b"CODE")
         self.assertEqual(word(stub, 0x24), ZIMAGE_MAGIC)
         self.assertEqual(word(stub, 0x2C), FD_SIZE)
-        self.assertEqual(word(stub, 0x40), 0xE28F3038)
-        self.assertEqual(word(stub, 0x44), 0xE8830007)
-        self.assertEqual(word(stub, 0x48), 0xEA0003EC)
-        self.assertEqual(stub[BOOT_ARGS_OFFSET : BOOT_ARGS_OFFSET + 12], bytes(12))
+        self.assertEqual(stub[BOOT_ARGS_OFFSET : BOOT_ARGS_OFFSET + 24], bytes(24))
+
+    def test_rejects_bad_stubs(self):
+        with self.assertRaisesRegex(ValueError, "at most"):
+            build_stub(fake_stub(STUB_SIZE + 4), FD_SIZE)
+        with self.assertRaisesRegex(ValueError, "boot-arguments area"):
+            build_stub(STUB[:BOOT_ARGS_OFFSET], FD_SIZE)
+        with self.assertRaisesRegex(ValueError, "zImage magic"):
+            build_stub(bytes(len(STUB)), FD_SIZE)
+        dirty = bytearray(STUB)
+        dirty[BOOT_ARGS_OFFSET] = 1
+        with self.assertRaisesRegex(ValueError, "not zero"):
+            build_stub(bytes(dirty), FD_SIZE)
+
+    @unittest.skipUnless(armasm.have_cross_tools(), "no ARM cross toolchain")
+    def test_real_stub_assembles_and_fits(self):
+        source = Path(__file__).resolve().parent / "bootstub" / "stub.S"
+        stub = build_stub(armasm.assemble(source), FD_SIZE)
+        self.assertEqual(word(stub, 0x20) >> 24, 0xEA)  # b entry
 
 
 class KernelTests(unittest.TestCase):
     def test_stub_replaces_blank_region_and_keeps_fv(self):
         fd = fake_fd()
-        kernel = build_kernel(fd)
+        kernel = build_kernel(fd, STUB)
         self.assertEqual(len(kernel), FD_SIZE)
-        self.assertEqual(kernel[:STUB_SIZE], build_stub(FD_SIZE))
+        self.assertEqual(kernel[:STUB_SIZE], build_stub(STUB, FD_SIZE))
         self.assertEqual(kernel[STUB_SIZE:], fd[STUB_SIZE:])
 
     def test_zimage_end_follows_fd_size(self):
-        kernel = build_kernel(fake_fd(size=0x100000))
+        kernel = build_kernel(fake_fd(size=0x100000), STUB)
         self.assertEqual(len(kernel), 0x100000)
         self.assertEqual(word(kernel, 0x2C), 0x100000)
 
     def test_accepts_thumb_sec_branch(self):
-        build_kernel(fake_fd(first_fv_word=0xFA000010))
+        build_kernel(fake_fd(first_fv_word=0xFA000010), STUB)
 
     def test_rejects_wrong_size(self):
         for size in (0, STUB_SIZE, FD_SIZE + 4):
             with self.assertRaisesRegex(ValueError, "multiple of 0x1000"):
-                build_kernel(b"\xff" * size)
+                build_kernel(b"\xff" * size, STUB)
 
     def test_rejects_non_blank_stub_region(self):
         fd = bytearray(fake_fd())
         fd[0] = 0
         with self.assertRaisesRegex(ValueError, "not blank"):
-            build_kernel(bytes(fd))
+            build_kernel(bytes(fd), STUB)
 
     def test_rejects_missing_fv(self):
         fd = bytearray(fake_fd())
         fd[FV_OFFSET + FV_SIGNATURE_OFFSET] = 0
         with self.assertRaisesRegex(ValueError, "no firmware volume"):
-            build_kernel(bytes(fd))
+            build_kernel(bytes(fd), STUB)
 
     def test_rejects_fv_without_reset_vector(self):
         with self.assertRaisesRegex(ValueError, "branch to SEC"):
-            build_kernel(fake_fd(first_fv_word=0))
+            build_kernel(fake_fd(first_fv_word=0), STUB)
 
 
 class BootImageTests(unittest.TestCase):

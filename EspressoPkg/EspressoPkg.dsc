@@ -8,11 +8,12 @@
   BUILD_TARGETS                  = DEBUG|RELEASE
   SKUID_IDENTIFIER               = DEFAULT
   FLASH_DEFINITION               = EspressoPkg/EspressoPkg.fdf
+  DEFINE SCREEN_LOG              = FALSE
 
 !include MdePkg/MdeLibs.dsc.inc
 
 ################################################################################
-# Library classes: DXE defaults first, then per-phase overrides.
+# Library classes: DXE defaults first, then per-phase overrides
 ################################################################################
 [LibraryClasses]
   # Base
@@ -44,6 +45,8 @@
   TimerLib|Omap4Pkg/Library/Omap4TimerLib/Omap4TimerLib.inf
   ResetSystemLib|Omap4Pkg/Library/Omap4ResetSystemLib/Omap4ResetSystemLib.inf
   ArmPlatformLib|EspressoPkg/Library/EspressoBoardLib/EspressoBoardLib.inf
+  Omap4DispcLib|Omap4Pkg/Library/Omap4DispcLib/Omap4DispcLib.inf
+  FrameBufferBltLib|MdeModulePkg/Library/FrameBufferBltLib/FrameBufferBltLib.inf
   RealTimeClockLib|EmbeddedPkg/Library/VirtualRealTimeClockLib/VirtualRealTimeClockLib.inf
   TimeBaseLib|EmbeddedPkg/Library/TimeBaseLib/TimeBaseLib.inf
 
@@ -66,7 +69,7 @@
   DxeCoreEntryPoint|MdePkg/Library/DxeCoreEntryPoint/DxeCoreEntryPoint.inf
   DxeServicesLib|MdePkg/Library/DxeServicesLib/DxeServicesLib.inf
   DxeServicesTableLib|MdePkg/Library/DxeServicesTableLib/DxeServicesTableLib.inf
-  DevicePathLib|MdePkg/Library/UefiDevicePathLibDevicePathProtocol/UefiDevicePathLibDevicePathProtocol.inf
+  DevicePathLib|MdePkg/Library/UefiDevicePathLib/UefiDevicePathLib.inf
   HobLib|MdePkg/Library/DxeHobLib/DxeHobLib.inf
   MemoryAllocationLib|MdePkg/Library/UefiMemoryAllocationLib/UefiMemoryAllocationLib.inf
   HiiLib|MdeModulePkg/Library/UefiHiiLib/UefiHiiLib.inf
@@ -149,7 +152,13 @@
 !else
   gEfiMdePkgTokenSpaceGuid.PcdDebugPropertyMask|0x2F
 !endif
+!if $(SCREEN_LOG) == TRUE
   gEfiMdePkgTokenSpaceGuid.PcdDebugPrintErrorLevel|0x8000004F
+!else
+  # Errors and warnings only: a normal boot shows nothing before the Shell
+  # or the OS loader unless something goes wrong.
+  gEfiMdePkgTokenSpaceGuid.PcdDebugPrintErrorLevel|0x80000002
+!endif
   gEfiMdePkgTokenSpaceGuid.PcdMaximumUnicodeStringLength|1000000
   gEfiMdePkgTokenSpaceGuid.PcdMaximumAsciiStringLength|1000000
   gEfiMdePkgTokenSpaceGuid.PcdUefiLibMaxPrintBufferSize|320
@@ -179,7 +188,14 @@
   gOmap4PkgTokenSpaceGuid.PcdOmap4InterruptTimerInterrupt|71
   gEmbeddedTokenSpaceGuid.PcdTimerPeriod|100000
 
-  # Serial console (UART3, as used by the stock kernel: ttyO2,115200n8)
+  # SBoot's boot framebuffer (sec_bootfb): the on-screen debug console draws
+  # here until the GOP driver takes over the screen.
+  gOmap4PkgTokenSpaceGuid.PcdOmap4DebugFrameBuffer|0xBEF00000
+  gOmap4PkgTokenSpaceGuid.PcdOmap4DebugFrameBufferStride|0x00001000
+  gOmap4PkgTokenSpaceGuid.PcdOmap4DebugFrameBufferWidth|1024
+  gOmap4PkgTokenSpaceGuid.PcdOmap4DebugFrameBufferHeight|600
+  gOmap4PkgTokenSpaceGuid.PcdOmap4DebugConsoleRotate|0
+
   gEfiMdePkgTokenSpaceGuid.PcdUartDefaultBaudRate|115200
   gEfiMdePkgTokenSpaceGuid.PcdUartDefaultDataBits|8
   gEfiMdePkgTokenSpaceGuid.PcdUartDefaultParity|1
@@ -191,7 +207,7 @@
   gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareVendor|L"EDK-II Espresso"
   gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareVersionString|L"0.1"
 
-  # Memory type hints, to keep the memory map stable across boots
+  # Memory type hints to keep the memory map stable across boots
   gEmbeddedTokenSpaceGuid.PcdMemoryTypeEfiACPIReclaimMemory|0
   gEmbeddedTokenSpaceGuid.PcdMemoryTypeEfiACPIMemoryNVS|0
   gEmbeddedTokenSpaceGuid.PcdMemoryTypeEfiReservedMemoryType|0
@@ -203,7 +219,7 @@
   gEmbeddedTokenSpaceGuid.PcdMemoryTypeEfiLoaderData|0
 
 [PcdsDynamicDefault]
-  # No non-volatile variable store yet: keep variables in RAM.
+  # No non-volatile variable store yet: keep variables in RAM
   gEfiMdeModulePkgTokenSpaceGuid.PcdEmuVariableNvModeEnable|TRUE
   gEfiMdePkgTokenSpaceGuid.PcdPlatformBootTimeOut|3
 
@@ -241,15 +257,21 @@
   MdeModulePkg/Core/Dxe/DxeMain.inf {
     <LibraryClasses>
       NULL|MdeModulePkg/Library/DxeCrc32GuidedSectionExtractLib/DxeCrc32GuidedSectionExtractLib.inf
-      DevicePathLib|MdePkg/Library/UefiDevicePathLib/UefiDevicePathLib.inf
   }
   MdeModulePkg/Universal/PCD/Dxe/Pcd.inf {
     <LibraryClasses>
       PcdLib|MdePkg/Library/BasePcdLibNull/BasePcdLibNull.inf
   }
   ArmPkg/Drivers/CpuDxe/CpuDxe.inf
-  ArmPkg/Drivers/ArmGicDxe/ArmGicV2Dxe.inf
+  Omap4Pkg/Drivers/ArmGicV2Dxe/ArmGicV2Dxe.inf
   Omap4Pkg/Drivers/Omap4TimerDxe/Omap4TimerDxe.inf
+!if $(SCREEN_LOG) != TRUE
+  Omap4Pkg/Drivers/Omap4DispcGopDxe/Omap4DispcGopDxe.inf
+!endif
+  # Lets BDS connect all drivers (PcdBootDiscoveryPolicy) before it tries the boot options, so removable media is found on the first pass
+  MdeModulePkg/Universal/BootManagerPolicyDxe/BootManagerPolicyDxe.inf
+  Omap4Pkg/Drivers/Omap4MmcHostDxe/Omap4MmcHostDxe.inf
+  EmbeddedPkg/Universal/MmcDxe/MmcDxe.inf
   EmbeddedPkg/MetronomeDxe/MetronomeDxe.inf
   MdeModulePkg/Core/RuntimeDxe/RuntimeDxe.inf
   MdeModulePkg/Universal/SecurityStubDxe/SecurityStubDxe.inf
@@ -263,9 +285,7 @@
       NULL|MdeModulePkg/Library/VarCheckUefiLib/VarCheckUefiLib.inf
   }
 
-  #
   # Console
-  #
   MdeModulePkg/Universal/SerialDxe/SerialDxe.inf
   MdeModulePkg/Universal/Console/TerminalDxe/TerminalDxe.inf
   MdeModulePkg/Universal/Console/ConPlatformDxe/ConPlatformDxe.inf
@@ -273,22 +293,17 @@
   MdeModulePkg/Universal/Console/GraphicsConsoleDxe/GraphicsConsoleDxe.inf
   MdeModulePkg/Universal/DevicePathDxe/DevicePathDxe.inf {
     <LibraryClasses>
-      DevicePathLib|MdePkg/Library/UefiDevicePathLib/UefiDevicePathLib.inf
       PcdLib|MdePkg/Library/BasePcdLibNull/BasePcdLibNull.inf
   }
   MdeModulePkg/Universal/HiiDatabaseDxe/HiiDatabaseDxe.inf
 
-  #
-  # Filesystems (for when storage drivers exist)
-  #
+  # Filesystems
   MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
   MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf
   MdeModulePkg/Universal/Disk/UnicodeCollation/EnglishDxe/EnglishDxe.inf
   FatPkg/EnhancedFatDxe/Fat.inf
 
-  #
   # Boot manager and UI
-  #
   MdeModulePkg/Universal/BdsDxe/BdsDxe.inf
   MdeModulePkg/Universal/DisplayEngineDxe/DisplayEngineDxe.inf
   MdeModulePkg/Universal/SetupBrowserDxe/SetupBrowserDxe.inf
@@ -300,9 +315,7 @@
   }
   MdeModulePkg/Application/BootManagerMenuApp/BootManagerMenuApp.inf
 
-  #
   # UEFI Shell
-  #
   ShellPkg/Application/Shell/Shell.inf {
     <LibraryClasses>
       ShellCommandLib|ShellPkg/Library/UefiShellCommandLib/UefiShellCommandLib.inf

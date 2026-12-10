@@ -1,5 +1,6 @@
 #include <Base.h>
 #include <Library/IoLib.h>
+#include <Library/Omap4DispcLib.h>
 #include <Library/PcdLib.h>
 #include <Library/SerialPortLib.h>
 #include <Register/Omap4430.h>
@@ -173,8 +174,10 @@ SerialPortWrite (
     return 0;
   }
 
+  Omap4DispcConsoleWrite (Buffer, NumberOfBytes);
+
   if (RETURN_ERROR (SerialPortInitialize ())) {
-    return 0;
+    return NumberOfBytes;
   }
 
   UartBase = (UINTN)FixedPcdGet32 (PcdOmap4UartBase);
@@ -281,12 +284,6 @@ SerialPortSetAttributes (
   RequestedParity   = (*Parity == DefaultParity) ? NoParity : *Parity;
   RequestedStopBits = (*StopBits == DefaultStopBits) ? OneStopBit : *StopBits;
 
-  if (((*ReceiveFifoDepth != 0) && (*ReceiveFifoDepth != OMAP4_UART_FIFO_DEPTH)) ||
-      (*Timeout != 0))
-  {
-    return RETURN_UNSUPPORTED;
-  }
-
   Status = SerialPortInitialize ();
   if (RETURN_ERROR (Status)) {
     return Status;
@@ -307,7 +304,6 @@ SerialPortSetAttributes (
   Divisor   = (OMAP4_UART3_CLOCK_HZ + (8 * RequestedBaudRate)) / (16 * RequestedBaudRate);
   *BaudRate         = OMAP4_UART3_CLOCK_HZ / (16 * Divisor);
   *ReceiveFifoDepth = OMAP4_UART_FIFO_DEPTH;
-  *Timeout          = 0;
   *Parity           = RequestedParity;
   *DataBits         = RequestedDataBits;
   *StopBits         = RequestedStopBits;

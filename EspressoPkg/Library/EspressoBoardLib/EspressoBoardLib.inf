@@ -19,5 +19,14 @@
   Omap4Pkg/Omap4Pkg.dec
 
 [LibraryClasses]
-  IoLib
   ArmLib
+  DebugLib
+  IoLib
+  PcdLib
+
+[FixedPcd]
+  gArmTokenSpaceGuid.PcdSystemMemoryBase
+  gArmTokenSpaceGuid.PcdSystemMemorySize
+  gOmap4PkgTokenSpaceGuid.PcdOmap4DebugFrameBuffer
+  gOmap4PkgTokenSpaceGuid.PcdOmap4DebugFrameBufferStride
+  gOmap4PkgTokenSpaceGuid.PcdOmap4DebugFrameBufferHeight

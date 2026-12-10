@@ -1,0 +1,13 @@
+#ifndef CONSOLE_FONT_H_
+#define CONSOLE_FONT_H_
+
+#include <Base.h>
+
+#define CONSOLE_FONT_FIRST    0x20
+#define CONSOLE_FONT_GLYPHS   95
+#define CONSOLE_FONT_WIDTH    8
+#define CONSOLE_FONT_HEIGHT   19
+
+extern CONST UINT8  gOmap4ConsoleFont[CONSOLE_FONT_GLYPHS][CONSOLE_FONT_HEIGHT];
+
+#endif

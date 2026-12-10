@@ -67,4 +67,108 @@
 #define OMAP4_UART_FIFO_DEPTH  64
 #define OMAP4_UART_POLL_LIMIT   1000000
 
+// Display controller (DSS DISPC), L4 view
+#define OMAP4_DISPC_BASE                0x48041000
+#define OMAP4_DISPC_CONTROL1            0x040
+#define OMAP4_DISPC_GFX_BA0             0x080
+#define OMAP4_DISPC_GFX_SIZE            0x08C
+#define OMAP4_DISPC_GFX_ATTRIBUTES      0x0A0
+#define OMAP4_DISPC_GFX_ROW_INC         0x0AC
+#define OMAP4_DISPC_GFX_PIXEL_INC       0x0B0
+#define OMAP4_DISPC_CONTROL2            0x238
+
+#define OMAP4_DISPC_CONTROL_GO          0x00000020   // GOLCD / GOLCD2
+#define OMAP4_DISPC_GFX_ENABLE          0x00000001
+#define OMAP4_DISPC_GFX_FORMAT_SHIFT    1
+#define OMAP4_DISPC_GFX_FORMAT_MASK     0x0000001E
+#define OMAP4_DISPC_GFX_CHANNELOUT      0x00000100   // 1 = TV (DIGIT)
+#define OMAP4_DISPC_GFX_CHANNELOUT2_SHIFT  30         // 0 = LCD, 1 = LCD2
+#define OMAP4_DISPC_GFX_CHANNELOUT2_MASK   0xC0000000
+
+#define OMAP4_DISPC_FORMAT_XRGB8888     0x8          // RGB24 unpacked in 32 bits
+#define OMAP4_DISPC_FORMAT_ARGB8888     0xC
+
+#define OMAP4_MMC1_BASE                 0x4809C000
+#define OMAP4_CM_L3INIT_MMC1_CLKCTRL    0x4A009328
+#define OMAP4_CM_MMC_CLKSEL_96M         BIT24        // functional clock 96 MHz
+
+#define OMAP4_MMCHS_SYSCONFIG           0x110
+#define   OMAP4_MMCHS_SYSCONFIG_SOFTRESET   BIT1
+#define OMAP4_MMCHS_SYSSTATUS           0x114
+#define   OMAP4_MMCHS_SYSSTATUS_RESETDONE   BIT0
+#define OMAP4_MMCHS_CON                 0x12C
+#define   OMAP4_MMCHS_CON_INIT              BIT1
+#define   OMAP4_MMCHS_CON_DW8               BIT5
+#define OMAP4_MMCHS_BLK                 0x204
+#define OMAP4_MMCHS_ARG                 0x208
+#define OMAP4_MMCHS_CMD                 0x20C
+#define   OMAP4_MMCHS_CMD_BCE               BIT1   // block count enable
+#define   OMAP4_MMCHS_CMD_ACEN              BIT2   // auto CMD12
+#define   OMAP4_MMCHS_CMD_DDIR_READ         BIT4
+#define   OMAP4_MMCHS_CMD_MSBS              BIT5   // multi-block
+#define   OMAP4_MMCHS_CMD_RSP_NONE          (0 << 16)
+#define   OMAP4_MMCHS_CMD_RSP_136           (1 << 16)
+#define   OMAP4_MMCHS_CMD_RSP_48            (2 << 16)
+#define   OMAP4_MMCHS_CMD_RSP_48_BUSY       (3 << 16)
+#define   OMAP4_MMCHS_CMD_CCCE              BIT19
+#define   OMAP4_MMCHS_CMD_CICE              BIT20
+#define   OMAP4_MMCHS_CMD_DP                BIT21
+#define   OMAP4_MMCHS_CMD_INDX(Index)       ((UINT32)(Index) << 24)
+#define OMAP4_MMCHS_RSP10               0x210
+#define OMAP4_MMCHS_RSP32               0x214
+#define OMAP4_MMCHS_RSP54               0x218
+#define OMAP4_MMCHS_RSP76               0x21C
+#define OMAP4_MMCHS_DATA                0x220
+#define OMAP4_MMCHS_PSTATE              0x224
+#define   OMAP4_MMCHS_PSTATE_CMDI           BIT0
+#define   OMAP4_MMCHS_PSTATE_DATI           BIT1
+#define OMAP4_MMCHS_HCTL                0x228
+#define   OMAP4_MMCHS_HCTL_DTW_4BIT         BIT1
+#define   OMAP4_MMCHS_HCTL_HSPE             BIT2
+#define   OMAP4_MMCHS_HCTL_SDBP             BIT8
+#define   OMAP4_MMCHS_HCTL_SDVS_MASK        (7 << 9)
+#define   OMAP4_MMCHS_HCTL_SDVS_3V0         (6 << 9)
+#define OMAP4_MMCHS_SYSCTL              0x22C
+#define   OMAP4_MMCHS_SYSCTL_ICE            BIT0
+#define   OMAP4_MMCHS_SYSCTL_ICS            BIT1
+#define   OMAP4_MMCHS_SYSCTL_CEN            BIT2
+#define   OMAP4_MMCHS_SYSCTL_CLKD_SHIFT     6
+#define   OMAP4_MMCHS_SYSCTL_CLKD_MASK      (0x3FF << 6)
+#define   OMAP4_MMCHS_SYSCTL_DTO_MAX        (0xE << 16)
+#define   OMAP4_MMCHS_SYSCTL_DTO_MASK       (0xF << 16)
+#define   OMAP4_MMCHS_SYSCTL_SRA            BIT24
+#define   OMAP4_MMCHS_SYSCTL_SRC            BIT25
+#define   OMAP4_MMCHS_SYSCTL_SRD            BIT26
+#define OMAP4_MMCHS_STAT                0x230
+#define   OMAP4_MMCHS_STAT_CC               BIT0
+#define   OMAP4_MMCHS_STAT_TC               BIT1
+#define   OMAP4_MMCHS_STAT_BWR              BIT4
+#define   OMAP4_MMCHS_STAT_BRR              BIT5
+#define   OMAP4_MMCHS_STAT_ERRI             BIT15
+#define   OMAP4_MMCHS_STAT_CTO              BIT16
+#define   OMAP4_MMCHS_STAT_DTO              BIT20
+#define OMAP4_MMCHS_IE                  0x234
+#define   OMAP4_MMCHS_IE_ALL                0x307F0033
+#define OMAP4_MMCHS_ISE                 0x238
+#define OMAP4_MMCHS_CAPA                0x240
+#define   OMAP4_MMCHS_CAPA_VS30             BIT25
+#define   OMAP4_MMCHS_CAPA_VS18             BIT26
+
+#define OMAP4_CONTROL_PBIASLITE         0x4A100600
+#define   OMAP4_PBIAS_MMC1_VMODE_3V         BIT21
+#define   OMAP4_PBIAS_MMC1_PBIASLITE_PWRDNZ BIT22
+#define   OMAP4_PBIAS_MMC1_PWRDNZ           BIT26
+#define OMAP4_CONTROL_PADCONF_SDMMC1_CLK  0x4A1000E2  // then CMD, DAT0-3 (16-bit each)
+#define OMAP4_SDMMC1_PAD_COUNT            6
+#define OMAP4_PADCONF_M0_INPUT_PULLUP     0x0118
+#define OMAP4_PADCONF_M0_INPUT_PULLDOWN   0x0108
+
+#define OMAP4_GPIO2_BASE                0x48055000
+#define OMAP4_CM_L4PER_GPIO2_CLKCTRL    0x4A009460
+#define OMAP4_CM_CLKCTRL_HW_AUTO        0x00000001
+#define OMAP4_GPIO_OE                   0x134
+#define OMAP4_GPIO_CLEARDATAOUT         0x190
+#define OMAP4_GPIO_SETDATAOUT           0x194
+#define OMAP4_PADCONF_M3_OUTPUT         0x0003
+
 #endif

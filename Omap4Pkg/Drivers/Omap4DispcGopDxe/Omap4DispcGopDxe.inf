@@ -1,0 +1,33 @@
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = Omap4DispcGopDxe
+  FILE_GUID                      = 5f0e2c91-3d47-4b8a-8e6f-1a9d7c4b2e58
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = Omap4DispcGopInitialize
+
+[Sources]
+  Omap4DispcGopDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  Omap4Pkg/Omap4Pkg.dec
+
+[LibraryClasses]
+  BaseMemoryLib
+  DebugLib
+  DevicePathLib
+  DxeServicesTableLib
+  FrameBufferBltLib
+  MemoryAllocationLib
+  Omap4DispcLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gEfiGraphicsOutputProtocolGuid  ## PRODUCES
+  gEfiDevicePathProtocolGuid      ## PRODUCES
+
+[Depex]
+  gEfiCpuArchProtocolGuid
