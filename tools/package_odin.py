@@ -32,7 +32,9 @@ def _member(spec: str) -> tuple[Path, str]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(
+        description="Pack images into a tar that Odin can flash"
+    )
     parser.add_argument("output", type=Path, help="destination .tar or .tar.md5")
     parser.add_argument(
         "images", nargs="+", metavar="FILE[:NAME]",
