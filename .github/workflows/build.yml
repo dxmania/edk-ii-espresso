@@ -31,7 +31,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends build-essential uuid-dev python3 gcc-arm-linux-gnueabihf
+          sudo apt-get install -y --no-install-recommends build-essential uuid-dev python3 gcc-arm-linux-gnueabihf acpica-tools
 
       - name: Fetch edk2
         id: edk2
