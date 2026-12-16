@@ -233,6 +233,8 @@ ControllerInit (
 
   ResetLines (OMAP4_MMCHS_SYSCTL_SRA);
 
+  MmioOr32 (MMC_REG (OMAP4_MMCHS_CON), OMAP4_MMCHS_CON_CDP);
+
   MmioOr32 (MMC_REG (OMAP4_MMCHS_CAPA), OMAP4_MMCHS_CAPA_VS30 | OMAP4_MMCHS_CAPA_VS18);
   MmioWrite32 (MMC_REG (OMAP4_MMCHS_HCTL), OMAP4_MMCHS_HCTL_SDVS_3V0);
   MmioOr32 (MMC_REG (OMAP4_MMCHS_HCTL), OMAP4_MMCHS_HCTL_SDBP);
@@ -250,7 +252,7 @@ ControllerInit (
   MmioWrite32 (MMC_REG (OMAP4_MMCHS_ISE), 0);
   MmioWrite32 (MMC_REG (OMAP4_MMCHS_STAT), MAX_UINT32);
 
-  // 80 clocks of initialisation stream before the first command.
+  // 80 clocks of initialisation stream before the first command (which chould be CMD0 after bus poweron)
   MmioOr32 (MMC_REG (OMAP4_MMCHS_CON), OMAP4_MMCHS_CON_INIT);
   MmioWrite32 (MMC_REG (OMAP4_MMCHS_CMD), 0);
   Status = WaitStatus (OMAP4_MMCHS_STAT_CC);

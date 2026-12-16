@@ -1,0 +1,28 @@
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = Omap4TimerLibRuntime
+  FILE_GUID                      = a2e5c7d1-8f34-4b9e-b061-3d7f52c9e8a6
+  MODULE_TYPE                    = DXE_RUNTIME_DRIVER
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = TimerLib|DXE_RUNTIME_DRIVER
+  CONSTRUCTOR                    = Omap4TimerLibRuntimeConstructor
+
+[Sources]
+  Omap4TimerLib.c
+  Omap4TimerLibRuntime.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  Omap4Pkg/Omap4Pkg.dec
+
+[LibraryClasses]
+  BaseLib
+  DebugLib
+  IoLib
+  Omap4RuntimeMmioLib
+  PcdLib
+
+[FixedPcd]
+  gOmap4PkgTokenSpaceGuid.PcdOmap4TimerBase
+  gOmap4PkgTokenSpaceGuid.PcdOmap4TimerClockControl
+  gOmap4PkgTokenSpaceGuid.PcdOmap4TimerFrequency

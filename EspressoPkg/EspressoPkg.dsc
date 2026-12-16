@@ -135,6 +135,12 @@
   ExtractGuidedSectionLib|MdePkg/Library/DxeExtractGuidedSectionLib/DxeExtractGuidedSectionLib.inf
 
 [LibraryClasses.common.DXE_RUNTIME_DRIVER]
+  Omap4RuntimeMmioLib|Omap4Pkg/Library/Omap4RuntimeMmioLib/Omap4RuntimeMmioLib.inf
+  TimerLib|Omap4Pkg/Library/Omap4TimerLib/Omap4TimerLibRuntime.inf
+  ResetSystemLib|Omap4Pkg/Library/Omap4ResetSystemLib/Omap4ResetSystemLibRuntime.inf
+!if $(TARGET) != RELEASE
+  DebugLib|MdePkg/Library/DxeRuntimeDebugLibSerialPort/DxeRuntimeDebugLibSerialPort.inf
+!endif
   VariablePolicyLib|MdeModulePkg/Library/VariablePolicyLib/VariablePolicyLibRuntimeDxe.inf
 
 [LibraryClasses.common.UEFI_DRIVER, LibraryClasses.common.UEFI_APPLICATION]
@@ -205,7 +211,7 @@
   # Boot manager
   gArmTokenSpaceGuid.PcdUefiShellDefaultBootEnable|TRUE
   gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareVendor|L"EDK-II Espresso"
-  gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareVersionString|L"0.1"
+  gEfiMdeModulePkgTokenSpaceGuid.PcdFirmwareVersionString|L"mainline"
 
   # Memory type hints to keep the memory map stable across boots
   gEmbeddedTokenSpaceGuid.PcdMemoryTypeEfiACPIReclaimMemory|0
@@ -251,9 +257,7 @@
       NULL|MdeModulePkg/Library/LzmaCustomDecompressLib/LzmaCustomDecompressLib.inf
   }
 
-  #
   # DXE core and architectural protocols
-  #
   MdeModulePkg/Core/Dxe/DxeMain.inf {
     <LibraryClasses>
       NULL|MdeModulePkg/Library/DxeCrc32GuidedSectionExtractLib/DxeCrc32GuidedSectionExtractLib.inf
@@ -268,8 +272,13 @@
 !if $(SCREEN_LOG) != TRUE
   Omap4Pkg/Drivers/Omap4DispcGopDxe/Omap4DispcGopDxe.inf
 !endif
-  # Lets BDS connect all drivers (PcdBootDiscoveryPolicy) before it tries the boot options, so removable media is found on the first pass
   MdeModulePkg/Universal/BootManagerPolicyDxe/BootManagerPolicyDxe.inf
+
+  # ACPI
+  MdeModulePkg/Universal/Acpi/AcpiTableDxe/AcpiTableDxe.inf
+  EspressoPkg/Drivers/EspressoAcpiDxe/EspressoAcpiDxe.inf
+  MdeModulePkg/Universal/SmbiosDxe/SmbiosDxe.inf
+  EspressoPkg/Drivers/EspressoSmbiosDxe/EspressoSmbiosDxe.inf
   Omap4Pkg/Drivers/Omap4MmcHostDxe/Omap4MmcHostDxe.inf
   EmbeddedPkg/Universal/MmcDxe/MmcDxe.inf
   EmbeddedPkg/MetronomeDxe/MetronomeDxe.inf

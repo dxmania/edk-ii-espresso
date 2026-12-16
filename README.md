@@ -15,3 +15,30 @@ It should be noted that this port may eventually extend to support other OMAP 4 
 ## Supported Operating Systems:
 
 The goal is to get Windows RT 8.0/8.1 working. Linux may be an eventual goal, but for Linux support you'd be better off consulting the [Nura Project](https://wiki.nura.eco/wiki/Samsung_Galaxy_Tab_2_7.0_\(samsung-espresso7\)).
+
+## Build instructions:
+
+This has been tested on Ubuntu 24.04, and 26.04.
+
+First, grab your dependencies:
+
+    sudo apt install build-essential uuid-dev python3 git gcc-arm-linux-gnueabihf acpica-tools
+
+Then, get the source 
+
+    git clone https://github.com/dxmania/edk-ii-espresso.git
+    cd edk-ii-espresso
+
+Finally, Build (first run also fetches edk2 and builds its tools):
+
+    ./build.sh
+
+Do note, there are various flags you pass pass to the build script:
+
+    ./build.sh DEBUG         # build with the GCC toolchain
+    ./build.sh -b RELEASE    # RELEASE build
+    ./build.sh -t GCC5       # use the older GCC5 toolchain tag
+    ./build.sh -j 8          # parallel jobs with the default being all cores
+    ./build.sh -w ~/espresso # put Build/ and Conf/ in another folder
+    ./build.sh --clean       # remove this target's build output first
+    ./build.sh --screen-log  # full debug output, kept on screen through boot with NO GOP

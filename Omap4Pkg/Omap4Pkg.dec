@@ -9,6 +9,7 @@
 
 [LibraryClasses]
   Omap4DispcLib|Include/Library/Omap4DispcLib.h
+  Omap4RuntimeMmioLib|Include/Library/Omap4RuntimeMmioLib.h
 
 [Guids]
   gOmap4PkgTokenSpaceGuid        = { 0x5d9e5b22, 0x5a18, 0x4816, { 0x8a, 0x6e, 0x3d, 0x27, 0x1f, 0x05, 0xd0, 0x42 } }

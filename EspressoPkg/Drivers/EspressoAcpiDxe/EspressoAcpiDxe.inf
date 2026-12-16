@@ -1,0 +1,29 @@
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = EspressoAcpiDxe
+  FILE_GUID                      = 2d6a8f3c-91b4-4e57-8c0a-6f13e9d7b452
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = EspressoAcpiInitialize
+
+[Sources]
+  EspressoAcpiDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  Omap4Pkg/Omap4Pkg.dec
+
+[LibraryClasses]
+  BaseMemoryLib
+  DebugLib
+  IoLib
+  TimerLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gEfiAcpiTableProtocolGuid       ## CONSUMES
+
+[Depex]
+  gEfiAcpiTableProtocolGuid

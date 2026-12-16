@@ -5,6 +5,9 @@
 #include <Library/ResetSystemLib.h>
 #include <Register/Omap4430.h>
 
+// converted to a virtual address by the runtime variant (Omap4ResetSystemLibRuntime)
+UINTN  mOmap4PrmRstCtrl = OMAP4_PRM_RSTCTRL;
+
 STATIC
 VOID
 RequestReset (
@@ -13,7 +16,7 @@ RequestReset (
 {
   ArmDisableInterrupts ();
   ArmDataSynchronizationBarrier ();
-  MmioWrite32 (OMAP4_PRM_RSTCTRL, ResetMask);
+  MmioWrite32 (mOmap4PrmRstCtrl, ResetMask);
   ArmDataSynchronizationBarrier ();
   CpuDeadLoop ();
 }

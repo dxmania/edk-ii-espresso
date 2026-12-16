@@ -9,7 +9,6 @@
 #define BOOT_ARGS   0x800
 
 #define PL310_BASE      0x48242000
-#define PL310_CONTROL   0x100
 #define PL310_SYNC      0x730
 #define PL310_INV_WAY   0x77C
 
@@ -54,11 +53,7 @@ entry:
   bge   1b
   dsb
 
-  /* Same for the PL310 L2, if SBoot left it on (by-way ops work non-secure) */
   ldr   r7, =PL310_BASE
-  ldr   r8, [r7, #PL310_CONTROL]
-  tst   r8, #1
-  beq   3f
   movw  r8, #0xFFFF             /* all ways, 8- or 16-way */
   str   r8, [r7, #PL310_INV_WAY]
 4:
@@ -67,7 +62,6 @@ entry:
   bne   4b
   mov   r8, #0
   str   r8, [r7, #PL310_SYNC]
-3:
   mov   r3, #0
   mcr   p15, 0, r3, c8, c7, 0   /* TLBIALL */
   mcr   p15, 0, r3, c7, c5, 6   /* BPIALL */

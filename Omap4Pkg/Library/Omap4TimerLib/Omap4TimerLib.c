@@ -8,6 +8,9 @@
 
 STATIC RETURN_STATUS  mTimerStatus = RETURN_NOT_READY;
 
+// onverted to a virtual address by the runtime variant (Omap4TimerLibRuntime)
+UINTN  mOmap4TimerBase = FixedPcdGet32 (PcdOmap4TimerBase);
+
 STATIC
 RETURN_STATUS
 EFIAPI
@@ -31,7 +34,7 @@ InitializeTimer (
 
   ClockValue = MmioRead32 (ClockControl);
   if ((ClockValue & OMAP4_CM_CLKCTRL_CLKSEL) != 0) {
-    // Source mux must only change while the module is disabled.
+    // source mux must only change while the module is disabled so disable it first
     ClockValue &= ~(OMAP4_CM_CLKCTRL_MODULEMODE | OMAP4_CM_CLKCTRL_CLKSEL);
     MmioWrite32 (ClockControl, ClockValue);
   }
@@ -92,9 +95,7 @@ GetTimerCount (
     CpuDeadLoop ();
   }
 
-  return MmioRead32 (
-           (UINTN)FixedPcdGet32 (PcdOmap4TimerBase) + OMAP4_DMTIMER_TCRR
-           );
+  return MmioRead32 (mOmap4TimerBase + OMAP4_DMTIMER_TCRR);
 }
 
 UINTN

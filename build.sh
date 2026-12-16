@@ -49,13 +49,13 @@ export GCC_ARM_PREFIX
 export GCC5_ARM_PREFIX="${GCC5_ARM_PREFIX:-$GCC_ARM_PREFIX}"
 
 missing=()
-for tool in "${GCC_ARM_PREFIX}gcc" make gcc g++ python3 git; do
+for tool in "${GCC_ARM_PREFIX}gcc" make gcc g++ python3 git iasl; do
   command -v "$tool" >/dev/null || missing+=("$tool")
 done
 [[ -f /usr/include/uuid/uuid.h ]] || missing+=("uuid-dev headers")
 if [[ ${#missing[@]} -gt 0 ]]; then
   echo "Missing: ${missing[*]}" >&2
-  echo "Install: sudo apt install build-essential uuid-dev python3 git gcc-arm-linux-gnueabihf" >&2
+  echo "Install: sudo apt install build-essential uuid-dev python3 git gcc-arm-linux-gnueabihf acpica-tools" >&2
   exit 1
 fi
 
@@ -108,6 +108,11 @@ if [[ $CLEAN -eq 1 ]]; then
   echo "==> Removing $OUT"
   rm -rf "$OUT"
 fi
+
+echo "==> Compiling the DSDT"
+ACPI_DIR="$ROOT/EspressoPkg/Drivers/EspressoAcpiDxe"
+iasl -vs -tc -p "$ACPI_DIR/Dsdt" "$ACPI_DIR/Dsdt.asl" >/dev/null
+rm -f "$ACPI_DIR/Dsdt.aml"
 
 echo "==> Building EspressoPkg ($TARGET, $TOOLCHAIN, ${GCC_ARM_PREFIX}gcc)"
 (cd "$WORKSPACE" && build -a ARM -t "$TOOLCHAIN" -b "$TARGET" -n "$JOBS" -p EspressoPkg/EspressoPkg.dsc "${BUILD_DEFINES[@]}")

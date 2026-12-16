@@ -1,0 +1,24 @@
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = Omap4RuntimeMmioLib
+  FILE_GUID                      = 4c8a0f53-2e7b-4d16-9b3a-71e0c5d28f94
+  MODULE_TYPE                    = DXE_RUNTIME_DRIVER
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = Omap4RuntimeMmioLib|DXE_RUNTIME_DRIVER
+
+[Sources]
+  Omap4RuntimeMmioLib.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  Omap4Pkg/Omap4Pkg.dec
+
+[LibraryClasses]
+  BaseLib
+  DebugLib
+  DxeServicesTableLib
+  UefiBootServicesTableLib
+  UefiRuntimeLib
+
+[Guids]
+  gEfiEventVirtualAddressChangeGuid   ## CONSUMES ## Event

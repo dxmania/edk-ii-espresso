@@ -1,0 +1,24 @@
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = Omap4ResetSystemLibRuntime
+  FILE_GUID                      = e6b1d84f-3a0c-4f75-92d8-0c4ea7b3f126
+  MODULE_TYPE                    = DXE_RUNTIME_DRIVER
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = ResetSystemLib|DXE_RUNTIME_DRIVER
+  CONSTRUCTOR                    = Omap4ResetSystemLibRuntimeConstructor
+
+[Sources]
+  Omap4ResetSystemLib.c
+  Omap4ResetSystemLibRuntime.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  ArmPkg/ArmPkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  Omap4Pkg/Omap4Pkg.dec
+
+[LibraryClasses]
+  ArmLib
+  BaseLib
+  IoLib
+  Omap4RuntimeMmioLib
