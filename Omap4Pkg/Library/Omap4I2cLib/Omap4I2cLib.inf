@@ -1,0 +1,18 @@
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = Omap4I2cLib
+  FILE_GUID                      = 8c1f0e52-7d3a-4b96-a2e4-5b0c9d61f7a3
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = Omap4I2cLib
+
+[Sources]
+  Omap4I2cLib.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  Omap4Pkg/Omap4Pkg.dec
+
+[LibraryClasses]
+  IoLib
+  TimerLib

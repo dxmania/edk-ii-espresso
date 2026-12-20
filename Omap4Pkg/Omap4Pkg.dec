@@ -9,6 +9,7 @@
 
 [LibraryClasses]
   Omap4DispcLib|Include/Library/Omap4DispcLib.h
+  Omap4I2cLib|Include/Library/Omap4I2cLib.h
   Omap4RuntimeMmioLib|Include/Library/Omap4RuntimeMmioLib.h
 
 [Guids]

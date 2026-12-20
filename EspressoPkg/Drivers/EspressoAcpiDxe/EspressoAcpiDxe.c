@@ -9,6 +9,8 @@
 #include <Protocol/AcpiTable.h>
 
 #include "Dsdt.hex"
+#include "Rmi4Touch.hex"
+#include "TouchProbe.h"
 
 #define ESPRESSO_OEM_ID            'E', 'D', 'K', '2', ' ', ' '
 #define ESPRESSO_OEM_TABLE_ID      SIGNATURE_64 ('E', 'S', 'P', 'R', 'E', 'S', 'S', 'O')
@@ -294,6 +296,10 @@ EspressoAcpiInitialize (
 
   if (!EFI_ERROR (Status)) {
     Status = InstallTable (AcpiTable, &mCsrt);
+  }
+
+  if (!EFI_ERROR (Status) && ProbeRmi4Touch ()) {
+    Status = InstallTable (AcpiTable, rmi4touch_aml_code);
   }
 
   return Status;

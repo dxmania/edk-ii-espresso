@@ -8,6 +8,8 @@
 
 [Sources]
   EspressoAcpiDxe.c
+  TouchProbe.c
+  TouchProbe.h
 
 [Packages]
   MdePkg/MdePkg.dec
@@ -18,6 +20,7 @@
   BaseMemoryLib
   DebugLib
   IoLib
+  Omap4I2cLib
   TimerLib
   UefiBootServicesTableLib
   UefiDriverEntryPoint

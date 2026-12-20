@@ -46,6 +46,7 @@
   ResetSystemLib|Omap4Pkg/Library/Omap4ResetSystemLib/Omap4ResetSystemLib.inf
   ArmPlatformLib|EspressoPkg/Library/EspressoBoardLib/EspressoBoardLib.inf
   Omap4DispcLib|Omap4Pkg/Library/Omap4DispcLib/Omap4DispcLib.inf
+  Omap4I2cLib|Omap4Pkg/Library/Omap4I2cLib/Omap4I2cLib.inf
   FrameBufferBltLib|MdeModulePkg/Library/FrameBufferBltLib/FrameBufferBltLib.inf
   RealTimeClockLib|EmbeddedPkg/Library/VirtualRealTimeClockLib/VirtualRealTimeClockLib.inf
   TimeBaseLib|EmbeddedPkg/Library/TimeBaseLib/TimeBaseLib.inf

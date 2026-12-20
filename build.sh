@@ -109,10 +109,12 @@ if [[ $CLEAN -eq 1 ]]; then
   rm -rf "$OUT"
 fi
 
-echo "==> Compiling the DSDT"
+echo "==> Compiling the ACPI tables"
 ACPI_DIR="$ROOT/EspressoPkg/Drivers/EspressoAcpiDxe"
-iasl -vs -tc -p "$ACPI_DIR/Dsdt" "$ACPI_DIR/Dsdt.asl" >/dev/null
-rm -f "$ACPI_DIR/Dsdt.aml"
+for asl in "$ACPI_DIR"/*.asl; do
+  iasl -vs -tc -p "${asl%.asl}" "$asl" >/dev/null
+  rm -f "${asl%.asl}.aml"
+done
 
 echo "==> Building EspressoPkg ($TARGET, $TOOLCHAIN, ${GCC_ARM_PREFIX}gcc)"
 (cd "$WORKSPACE" && build -a ARM -t "$TOOLCHAIN" -b "$TARGET" -n "$JOBS" -p EspressoPkg/EspressoPkg.dsc "${BUILD_DEFINES[@]}")

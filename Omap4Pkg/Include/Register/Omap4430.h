@@ -180,5 +180,38 @@
 #define OMAP4_GPIO_CLEARDATAOUT         0x190
 #define OMAP4_GPIO_SETDATAOUT           0x194
 #define OMAP4_PADCONF_M3_OUTPUT         0x0003
+#define OMAP4_PADCONF_M3_INPUT          0x0103
+
+#define OMAP4_I2C1_BASE                 0x48070000
+#define OMAP4_I2C3_BASE                 0x48060000
+#define OMAP4_I2C_SYSC                  0x10
+#define   OMAP4_I2C_SYSC_SRST               BIT1
+#define   OMAP4_I2C_SYSC_NO_IDLE            BIT3
+#define OMAP4_I2C_IRQSTATUS_RAW         0x24
+#define OMAP4_I2C_IRQSTATUS             0x28   // write 1 to clear
+#define   OMAP4_I2C_STAT_AL                 BIT0   // arbitration lost
+#define   OMAP4_I2C_STAT_NACK               BIT1
+#define   OMAP4_I2C_STAT_ARDY               BIT2   // message done
+#define   OMAP4_I2C_STAT_RRDY               BIT3
+#define   OMAP4_I2C_STAT_XRDY               BIT4
+#define   OMAP4_I2C_STAT_BB                 BIT12  // bus busy
+#define OMAP4_I2C_IRQENABLE_CLR         0x30
+#define OMAP4_I2C_SYSS                  0x90
+#define   OMAP4_I2C_SYSS_RDONE              BIT0
+#define OMAP4_I2C_BUF                   0x94
+#define   OMAP4_I2C_BUF_TXFIFO_CLR          BIT6
+#define   OMAP4_I2C_BUF_RXFIFO_CLR          BIT14
+#define OMAP4_I2C_CNT                   0x98
+#define OMAP4_I2C_DATA                  0x9C
+#define OMAP4_I2C_CON                   0xA4
+#define   OMAP4_I2C_CON_STT                 BIT0
+#define   OMAP4_I2C_CON_STP                 BIT1
+#define   OMAP4_I2C_CON_TRX                 BIT9
+#define   OMAP4_I2C_CON_MST                 BIT10
+#define   OMAP4_I2C_CON_EN                  BIT15
+#define OMAP4_I2C_SA                    0xAC
+#define OMAP4_I2C_PSC                   0xB0
+#define OMAP4_I2C_SCLL                  0xB4
+#define OMAP4_I2C_SCLH                  0xB8
 
 #endif

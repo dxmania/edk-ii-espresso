@@ -109,7 +109,7 @@ DefinitionBlock ("Dsdt.aml", "DSDT", 2, "EDK2  ", "ESPRESSO", 1)
       })
     }
 
-    // Touchscreen bus: Melfas MMS136 (0x48) or Synaptics RMI4 (0x20), by model.
+    // Touchscreen bus
     Device (I2C3)
     {
       Name (_HID, "TXNW0202")
