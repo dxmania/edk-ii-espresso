@@ -1,5 +1,6 @@
 #include <Uefi.h>
 #include <IndustryStandard/SmBios.h>
+#include <Library/ArmLib.h>
 #include <Library/BaseLib.h>
 #include <Library/BaseMemoryLib.h>
 #include <Library/DebugLib.h>
@@ -143,6 +144,7 @@ AddProcessorInfo (
   )
 {
   SMBIOS_TABLE_TYPE4  Record;
+  UINT32              Midr;
   CONST CHAR8         *Strings[] = {
     "Soldered",                        // 1: SocketDesignation
     "Texas Instruments Inc.",          // 2: ProcessorManufacturer
@@ -152,6 +154,8 @@ AddProcessorInfo (
     "OMAP4"                            // 6: PartNumber
   };
 
+  Midr = (UINT32)ArmReadMidr ();
+
   ZeroMem (&Record, sizeof (Record));
   Record.Hdr.Type              = EFI_SMBIOS_TYPE_PROCESSOR_INFORMATION;
   Record.Hdr.Length            = sizeof (Record);
@@ -160,7 +164,7 @@ AddProcessorInfo (
   Record.ProcessorFamily       = ProcessorFamilyIndicatorFamily2;
   Record.ProcessorManufacturer = 2;
   Record.ProcessorVersion      = 3;
-  *(UINT32 *)&Record.ProcessorId = 0x412FC09A; // Copy of ARM Cortex-A9 MIDR
+  CopyMem (&Record.ProcessorId, &Midr, sizeof (Midr));
   Record.ExternalClock         = 38;   // 38.4 MHz system clock
   Record.MaxSpeed              = 1000; // 1000 MHz
   Record.CurrentSpeed          = 1000; // 1000 MHz
