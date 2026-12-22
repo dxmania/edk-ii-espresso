@@ -1,5 +1,6 @@
 #include <Uefi.h>
 #include <IndustryStandard/SmBios.h>
+#include <Library/ArmLib.h>
 #include <Library/BaseLib.h>
 #include <Library/BaseMemoryLib.h>
 #include <Library/DebugLib.h>
@@ -138,6 +139,58 @@ AddChassis (
 
 STATIC
 VOID
+AddProcessorInfo (
+  VOID
+  )
+{
+  SMBIOS_TABLE_TYPE4  Record;
+  UINT32              Midr;
+  CONST CHAR8         *Strings[] = {
+    "Soldered",                        // 1: SocketDesignation
+    "Texas Instruments Inc.",          // 2: ProcessorManufacturer
+    "OMAP4 Dual-Core ARM Cortex A9",   // 3: ProcessorVersion
+    "Not Specified",                   // 4: SerialNumber
+    "Not Specified",                   // 5: AssetTag
+    "OMAP4"                            // 6: PartNumber
+  };
+
+  Midr = (UINT32)ArmReadMidr ();
+
+  ZeroMem (&Record, sizeof (Record));
+  Record.Hdr.Type              = EFI_SMBIOS_TYPE_PROCESSOR_INFORMATION;
+  Record.Hdr.Length            = sizeof (Record);
+  Record.Socket                = 1;
+  Record.ProcessorType         = CentralProcessor;
+  Record.ProcessorFamily       = ProcessorFamilyIndicatorFamily2;
+  Record.ProcessorManufacturer = 2;
+  Record.ProcessorVersion      = 3;
+  CopyMem (&Record.ProcessorId, &Midr, sizeof (Midr));
+  Record.ExternalClock         = 38;   // 38.4 MHz system clock
+  Record.MaxSpeed              = 1000; // 1000 MHz
+  Record.CurrentSpeed          = 1000; // 1000 MHz
+  Record.Status                = BIT6 | 0x01; // Socket Populated (BIT6) + CPU Enabled (1)
+  Record.ProcessorUpgrade      = ProcessorUpgradeNone;
+  Record.L1CacheHandle         = 0xFFFF; // Not provided
+  Record.L2CacheHandle         = 0xFFFF; // Not provided
+  Record.L3CacheHandle         = 0xFFFF; // Not provided
+  Record.SerialNumber          = 4;
+  Record.AssetTag              = 5;
+  Record.PartNumber            = 6;
+  Record.CoreCount             = 2;
+  Record.EnabledCoreCount      = 2;
+  Record.ThreadCount           = 2;
+  // BIT3: Multi-Core, BIT5: Execute Protection, BIT7: Power/Performance Control
+  Record.ProcessorCharacteristics = BIT3 | BIT5 | BIT7;
+  Record.ProcessorFamily2      = ProcessorFamilyARMv7;
+  Record.CoreCount2            = 2;
+  Record.EnabledCoreCount2     = 2;
+  Record.ThreadCount2          = 2;
+
+  AddRecord (&Record, Strings, ARRAY_SIZE (Strings));
+}
+
+STATIC
+VOID
 AddMemory (
   VOID
   )
@@ -210,6 +263,7 @@ EspressoSmbiosInitialize (
   AddFirmwareInfo ();
   AddSystemInfo ();
   AddChassis ();
+  AddProcessorInfo ();
   AddMemory ();
   return EFI_SUCCESS;
 }
